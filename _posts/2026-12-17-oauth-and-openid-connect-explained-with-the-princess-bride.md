@@ -31,9 +31,9 @@ OAuth replaces the password with a **token**: limited in what it can do, limited
 
 ## "As you wish": scopes and consent
 
-When Westley says "As you wish", he's agreeing to something specific she asked for. OAuth consent works the same way.
+Early in the film, Buttercup hands Westley a pair of pitchers: "Farm boy, fill these with water." The request is specific: these pitchers, water. Westley's "As you wish" agrees to exactly that, and he doesn't take it as permission to run the farm. Polishing her horse's saddle is a separate job, and she asks for it separately.
 
-The client asks for **scopes**, named slices of access such as `read:calendar`, `repo` or `openid email`. Max shows Buttercup a consent screen: "Westley would like to read your calendar." If she agrees, the tokens Max issues are limited to those scopes.
+That's a **scope**: one named, limited piece of access. In OAuth the asking runs the other way round, so the client asks and the user agrees, but the shape is the same. Westley the app asks for the scopes he needs, such as `read:calendar`, `repo` or `openid email` (or, on the farm, `fill:pitchers`). Max shows Buttercup a consent screen: "Westley would like to fill your pitchers with water." If she agrees, the tokens Max issues carry that scope and nothing else. The castle won't let Westley polish the saddle with them. If he needs that later, he asks again, and Buttercup gets a new consent screen for just that ("incremental consent").
 
 Two things people get wrong here:
 
@@ -243,6 +243,7 @@ When there's no user at all, such as a backend service calling another API, ther
 | Humperdinck's castle and its guards | Resource server (the API) and its token checks |
 | Miracle Max | Authorization server / OpenID provider |
 | Vizzini's poisoned cups | Giving an app your password (the password grant) |
+| "Fill these with water" | A scope: one named, limited piece of access |
 | "As you wish" | Consent to specific scopes |
 | The Dread Pirate Roberts | Bearer access token: whoever holds the name has the power |
 | Fezzik | Refresh token: long-lived, kept back, gets you moving again |
