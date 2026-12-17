@@ -179,6 +179,17 @@ Inigo rehearsed his introduction for twenty years, and it never changes shape. E
 
 The format is fixed so that every client can read it: a signed JWT with standard claims.
 
+### The six-fingered sword: signing keys
+
+The story starts before the introduction. Years earlier, the six-fingered man came to Inigo's father, Domingo Montoya, a swordmaker, and ordered a sword built for his hand. Domingo spent a year on it. The grip was made for six fingers, so it fits one hand and no other. When the man came back, he refused to pay what he'd agreed, killed Domingo, and left. Inigo kept the sword, and carries it for the next twenty years.
+
+That sword is how ID tokens can be trusted. Signing uses a **key pair**:
+
+- **The private key is the hand.** Only the provider has it, and it signs every ID token with it.
+- **The public key is the sword.** It's made to match exactly one private key, and it can be handed to anyone. The provider publishes it at its `jwks_uri` (see JWKS below). Carrying it gives you no power to sign anything; it only lets you check whether a signature came from the matching hand.
+
+So a client never needs a secret shared with the provider to trust an ID token. Like Inigo, it carries the sword, and checks every hand it meets against it.
+
 ### "You don't by any chance happen to have six fingers on your right hand?"
 
 Inigo's other habit is the part most apps get wrong. He doesn't go by name. Count Rugen has a title, a castle and a prince to vouch for him. Inigo is looking for the one thing about the man that can't change: six fingers on his right hand.
@@ -187,7 +198,7 @@ That's how a client should identify users: **by `iss` plus `sub`**, not by name 
 
 And Inigo doesn't take anyone's word for it. When he asks the man in black, the man in black holds up his hand to show him. That's **validation**, and the client must do all of it before trusting anything in the token:
 
-1. **Look at the hand: check the signature.** Use the provider's published keys (see JWKS below), and the algorithm you expect, not whatever the token header claims. Never accept `alg: none`.
+1. **Check the hand against the sword: verify the signature.** Use the provider's published public key (see JWKS below), and the algorithm you expect, not whatever the token header claims. Never accept `alg: none`.
 2. **Check `iss`** is the issuer you expect.
 3. **Check `aud`** contains your client ID: the introduction was meant for you.
 4. **Check `exp`** hasn't passed.
@@ -200,7 +211,7 @@ Five fingers is still a perfectly valid hand. A correctly signed ID token for so
 When the plan falls apart, Vizzini's instruction to Inigo is to go back to the beginning, and that's where Fezzik finds him. OIDC has a beginning every client can go back to:
 
 - **Discovery.** Every provider publishes `/.well-known/openid-configuration`, a JSON document listing its `issuer`, `authorization_endpoint`, `token_endpoint`, `userinfo_endpoint`, `jwks_uri`, supported scopes and signing algorithms. Libraries read it, so you don't hard-code endpoints.
-- **JWKS.** The `jwks_uri` points to the provider's public signing keys: what you check the hand against. Pick the key by the `kid` in the token header, cache them, and when you see a `kid` you don't recognise, go back to the beginning and fetch them again, because providers rotate keys.
+- **JWKS.** The `jwks_uri` points to the provider's public signing keys: its swords. Pick the key by the `kid` in the token header, cache them, and when you see a `kid` you don't recognise, go back to the beginning and fetch them again, because providers rotate keys.
 - **The userinfo endpoint.** Call it with the access token to get more profile claims than the ID token carries.
 
 I've written before about [GitHub Actions and AWS using OIDC](/2026/11/plan-on-pull-request-apply-on-merge-with-github-oidc.html). That's Inigo's check without a Buttercup: GitHub is the identity provider, the job gets a signed ID-token-style JWT, and AWS checks the signature, `iss`, `aud` and `sub` against a trust policy before issuing credentials. No consent screen, same rules: no six fingers, no credentials.
@@ -238,7 +249,8 @@ When there's no user at all, such as a backend service calling another API, ther
 | Mostly dead / all dead | Expired access token with a valid refresh token / re-login needed |
 | Inigo's introduction | ID token: who (`sub`), vouched for by whom (`iss`), for whom (`aud`), when (`exp`), this login (`nonce`) |
 | "Do you have six fingers?" | Identify users by `iss` + `sub`, not name or email |
-| Holding up the hand | Validating the ID token: signature, `iss`, `aud`, `exp`, `nonce` |
+| The six-fingered sword | The provider's public key (JWKS): fits only its private key, safe to hand to anyone |
+| Checking the hand against the sword | Validating the ID token: signature, `iss`, `aud`, `exp`, `nonce` |
 | Rodents of Unusual Size | Authorization code interception, stopped by PKCE |
 | Lightning sand | Loose redirect URIs |
 | Flame spurts | CSRF and replay, stopped by `state` and `nonce` |
