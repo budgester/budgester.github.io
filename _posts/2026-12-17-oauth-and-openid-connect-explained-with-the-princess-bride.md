@@ -163,7 +163,7 @@ Inigo rehearsed his introduction for twenty years, and it never changes shape. E
 {
   "iss": "https://max.example",
   "sub": "248289761001",
-  "aud": "westley",
+  "aud": "six-fingered-man",
   "iat": 1797500400,
   "exp": 1797504000,
   "nonce": "n-0S6_WzA2Mj",
@@ -173,7 +173,7 @@ Inigo rehearsed his introduction for twenty years, and it never changes shape. E
 
 - **"My name is Inigo Montoya"**: `sub`, a stable identifier for the user, and `name`, a friendly label to show on screen.
 - **Who vouches for it**: `iss`, the issuer. Inigo vouches for himself, which is exactly what an ID token must *not* do. Here Max, the provider the client trusts, signs it.
-- **"You killed my father"**: `aud`, the audience. The line is meant for one man. Said to Fezzik, it's nonsense. An ID token is issued for one client, and any other client must reject it.
+- **"You killed my father"**: `aud`, the audience. The line is meant for one man, the six-fingered man. Said to Fezzik, it's nonsense. In a real login the audience is the client app the user is signing in to (Westley's `client_id` in the flow above); here, it's the man Inigo is talking to. An ID token is issued for one client, and any other client must reject it.
 - **"Prepare to die"**: `exp` and `iat`. It's about now, not some time in the past.
 - **This duel, not an old one**: `nonce`, the random value the client sent in step 2. Every login gets a fresh introduction. A token with someone else's nonce is a recording of a different duel being replayed.
 
