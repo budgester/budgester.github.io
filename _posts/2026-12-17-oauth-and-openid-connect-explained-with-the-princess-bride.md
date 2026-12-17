@@ -149,42 +149,61 @@ Miracle Max's distinction between mostly dead and all dead is the clearest descr
 
 A client that treats every `401` as all dead logs people out far too often. One that retries forever on a revoked refresh token hammers the authorization server. Handle both.
 
-## What OpenID Connect adds: "Hello, my name is Inigo Montoya"
+## What OpenID Connect adds: Inigo Montoya's story
 
-OAuth on its own is about **authorization**: what an app may do. It says nothing standard about **who** the user is. OpenID Connect is a thin identity layer on top of the same flow. Add the `openid` scope, and alongside the access token you get an **ID token**.
+OAuth on its own is about **authorization**: what an app may do. It says nothing standard about **who** the user is. OpenID Connect is a thin identity layer on top of the same flow: add the `openid` scope, and alongside the access token you get an **ID token**.
 
-Inigo's introduction is an ID token. It says who he is, gives the context, and is meant for one person in particular:
+Identity is the whole of Inigo Montoya's story. For twenty years he does two things over and over. He introduces himself, always in the same words. And he asks strangers whether they have six fingers on their right hand. Those two habits are the two halves of OIDC: presenting an identity, and checking one.
+
+### "Hello. My name is Inigo Montoya. You killed my father. Prepare to die."
+
+Inigo rehearsed his introduction for twenty years, and it never changes shape. Every part of it does a job, and an ID token has the same parts:
 
 ```json
 {
   "iss": "https://max.example",
   "sub": "248289761001",
   "aud": "westley",
-  "exp": 1797504000,
   "iat": 1797500400,
+  "exp": 1797504000,
   "nonce": "n-0S6_WzA2Mj",
-  "name": "Buttercup",
-  "email": "buttercup@florin.example"
+  "name": "Inigo Montoya"
 }
 ```
 
-- `iss`: who issued it, here Max.
-- `sub`: a stable identifier for the user at that issuer.
-- `aud`: who it's for, here the client, Westley. Not the castle.
-- `exp`, `iat`: when it expires and when it was issued.
-- `nonce`: the value the client sent in step 2.
+- **"My name is Inigo Montoya"**: `sub`, a stable identifier for the user, and `name`, a friendly label to show on screen.
+- **Who vouches for it**: `iss`, the issuer. Inigo vouches for himself, which is exactly what an ID token must *not* do. Here Max, the provider the client trusts, signs it.
+- **"You killed my father"**: `aud`, the audience. The line is meant for one man. Said to Fezzik, it's nonsense. An ID token is issued for one client, and any other client must reject it.
+- **"Prepare to die"**: `exp` and `iat`. It's about now, not some time in the past.
+- **This duel, not an old one**: `nonce`, the random value the client sent in step 2. Every login gets a fresh introduction. A token with someone else's nonce is a recording of a different duel being replayed.
 
-It's a signed JWT, and the client must validate it: the signature, `iss` matches the issuer you expect, `aud` contains your client ID, it hasn't expired, and the `nonce` matches. Then you know who logged in.
+The format is fixed so that every client can read it: a signed JWT with standard claims.
 
-**Identify users by `iss` plus `sub`, not by name or email.** Inigo spends twenty years looking for a man by a feature that can't change, the six fingers on his right hand, not by a name he could change. Emails get changed, recycled and, at some providers, aren't verified. Account takeover through "same email, different provider" is a real and recurring bug.
+### "You don't by any chance happen to have six fingers on your right hand?"
 
-OIDC also adds:
+Inigo's other habit is the part most apps get wrong. He doesn't go by name. Count Rugen has a title, a castle and a prince to vouch for him. Inigo is looking for the one thing about the man that can't change: six fingers on his right hand.
 
-- **The userinfo endpoint.** Call it with the access token to get the user's profile claims, if you need more than the ID token carries.
-- **Discovery.** Every OIDC provider publishes `/.well-known/openid-configuration`, a JSON document listing its `issuer`, `authorization_endpoint`, `token_endpoint`, `userinfo_endpoint`, `jwks_uri`, supported scopes and signing algorithms. Libraries read it so you don't hard-code endpoints. Think of it as the grandfather's book: the one place that tells everyone how the story goes.
-- **JWKS.** The `jwks_uri` points to the provider's public signing keys. Clients and APIs use them to check token signatures, and pick the right key by the `kid` in the token header. Cache them, and refetch when you see a `kid` you don't recognise, because providers rotate keys.
+That's how a client should identify users: **by `iss` plus `sub`**, not by name or email. Names are display labels. Emails get changed, get recycled, and at some providers aren't verified at all. "Same email, different provider, so it must be the same account" is a real and recurring account-takeover bug. Six fingers *on the right hand* is the pair: the `sub` only means something together with the `iss` that issued it.
 
-I've written before about [GitHub Actions and AWS using OIDC](/2026/11/plan-on-pull-request-apply-on-merge-with-github-oidc.html). That's the same idea without a user: GitHub is the identity provider, the job gets a signed ID-token-style JWT, and AWS checks `iss`, `aud` and `sub` against a trust policy before issuing credentials. There's no Buttercup and no consent screen, but the validation rules are the same.
+And Inigo doesn't take anyone's word for it. When he asks the man in black, the man in black holds up his hand to show him. That's **validation**, and the client must do all of it before trusting anything in the token:
+
+1. **Look at the hand: check the signature.** Use the provider's published keys (see JWKS below), and the algorithm you expect, not whatever the token header claims. Never accept `alg: none`.
+2. **Check `iss`** is the issuer you expect.
+3. **Check `aud`** contains your client ID: the introduction was meant for you.
+4. **Check `exp`** hasn't passed.
+5. **Check `nonce`** matches the one this session sent.
+
+Five fingers is still a perfectly valid hand. A correctly signed ID token for someone else is a valid token for a different user: it is not the person you're looking for, and you mustn't link it to their account.
+
+### "Go back to the beginning": discovery and keys
+
+When the plan falls apart, Vizzini's instruction to Inigo is to go back to the beginning, and that's where Fezzik finds him. OIDC has a beginning every client can go back to:
+
+- **Discovery.** Every provider publishes `/.well-known/openid-configuration`, a JSON document listing its `issuer`, `authorization_endpoint`, `token_endpoint`, `userinfo_endpoint`, `jwks_uri`, supported scopes and signing algorithms. Libraries read it, so you don't hard-code endpoints.
+- **JWKS.** The `jwks_uri` points to the provider's public signing keys: what you check the hand against. Pick the key by the `kid` in the token header, cache them, and when you see a `kid` you don't recognise, go back to the beginning and fetch them again, because providers rotate keys.
+- **The userinfo endpoint.** Call it with the access token to get more profile claims than the ID token carries.
+
+I've written before about [GitHub Actions and AWS using OIDC](/2026/11/plan-on-pull-request-apply-on-merge-with-github-oidc.html). That's Inigo's check without a Buttercup: GitHub is the identity provider, the job gets a signed ID-token-style JWT, and AWS checks the signature, `iss`, `aud` and `sub` against a trust policy before issuing credentials. No consent screen, same rules: no six fingers, no credentials.
 
 ## "Inconceivable!": the classic mistakes
 
@@ -217,12 +236,13 @@ When there's no user at all, such as a backend service calling another API, ther
 | The Dread Pirate Roberts | Bearer access token: whoever holds the name has the power |
 | Fezzik | Refresh token: long-lived, kept back, gets you moving again |
 | Mostly dead / all dead | Expired access token with a valid refresh token / re-login needed |
-| Inigo's introduction | ID token: who, issued by whom, for whom |
-| The six fingers | A stable identifier (`iss` + `sub`), not an email |
+| Inigo's introduction | ID token: who (`sub`), vouched for by whom (`iss`), for whom (`aud`), when (`exp`), this login (`nonce`) |
+| "Do you have six fingers?" | Identify users by `iss` + `sub`, not name or email |
+| Holding up the hand | Validating the ID token: signature, `iss`, `aud`, `exp`, `nonce` |
 | Rodents of Unusual Size | Authorization code interception, stopped by PKCE |
 | Lightning sand | Loose redirect URIs |
 | Flame spurts | CSRF and replay, stopped by `state` and `nonce` |
-| The grandfather's book | Discovery: `/.well-known/openid-configuration` |
+| "Go back to the beginning" | Discovery (`/.well-known/openid-configuration`) and refetching JWKS keys |
 | "Inconceivable!" | Using an access token to log someone in |
 
-If you only remember one thing: the access token is the Dread Pirate Roberts, meant for the castle, and says what may be done. The ID token is Inigo's introduction, meant for you, and says who someone is. Don't mix them up.
+If you only remember one thing: the access token is the Dread Pirate Roberts, meant for the castle, and says what may be done. The ID token is Inigo's introduction, meant for you, and says who someone is: check the hand before you believe it. Don't mix them up.
