@@ -44,6 +44,10 @@ I've been contributing to open source since 2001. Usually I hit a problem in rea
 
 {% for post in site.posts %}- {{ post.date | date: "%-d %b %Y" }}: [{{ post.title }}]({{ post.url | relative_url }})
 {% endfor %}
+## Other pages
+
+- [My hi-fi system]({{ '/hifi/' | relative_url }}): a classic Transcriptors turntable with a modern Arcam and B&W system.
+
 ## Contact
 
 - Email: [budgester@budgester.com](mailto:budgester@budgester.com)
