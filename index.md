@@ -46,6 +46,7 @@ I've been contributing to open source since 2001. Usually I hit a problem in rea
 {% endfor %}
 ## Other pages
 
+- [/.well-known/: a field guide]({{ '/well-known/' | relative_url }}): the discovery endpoints behind OpenID Connect, security.txt and Terraform registries, with real examples.
 - [My hi-fi system]({{ '/hifi/' | relative_url }}): a classic Transcriptors turntable with a modern Arcam and B&W system.
 
 ## Contact
