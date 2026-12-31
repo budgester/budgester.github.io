@@ -5,6 +5,13 @@ title: Atlantic crossing, 2018
 
 In January 2018 I crewed *Challenger 2* from Antigua back to the UK with the Tall Ships Youth Trust, booked through First Class Sailing. She's one of the 72 ft steel yachts built for the BT Global Challenge "wrong way" round-the-world race. We left Jolly Harbour on 8 January, stopped in Horta in the Azores, made landfall at Falmouth at the end of January, and finished up the Channel to Portsmouth. I was on the Amazons watch.
 
+<video controls preload="none" playsinline width="640" height="640" style="display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto 1rem;" poster="{{ '/assets/images/atlantic/challenger-2-atlantic-2018.jpg' | relative_url }}" aria-label="Video montage of the 2018 Atlantic crossing">
+  <source src="{{ '/assets/video/challenger-2-atlantic-2018.mp4' | relative_url }}" type="video/mp4">
+  <a href="{{ '/assets/video/challenger-2-atlantic-2018.mp4' | relative_url }}">Watch the video of the crossing (MP4)</a>
+</video>
+
+*Photos and clips from the crossing (3 minutes, with sound).*
+
 The skipper, the mate and the crew sent a blog home from the boat. These are all the posts from the voyage, on the First Class Sailing site.
 
 ## Antigua to Horta, Azores
